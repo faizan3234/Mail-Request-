@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Reliv — Email Automation Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root{--o:#E8621A;--o2:#FFF3EC;--o3:#fde8d8;--bk:#0f0f0f;--dk:#1a1a1a;--gy:#6b7280;--lg:#f5f5f5;--br:#e5e7eb;--wh:#ffffff;--gr:#16a34a;--re:#dc2626;--ye:#d97706;--bl:#2563eb;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:#f3f3f3;color:var(--dk);min-height:100vh;overflow:hidden;}
+
+/* TOPBAR */
+.topbar{background:var(--bk);padding:0 28px;height:50px;display:flex;align-items:center;justify-content:space-between;position:fixed;top:0;left:0;right:0;z-index:200;}
+.logo{font-family:'Syne',sans-serif;font-weight:800;font-size:19px;color:#fff;}
+.logo span{color:var(--o);}
+.topbar-right{display:flex;align-items:center;gap:16px;}
+.topbar-sub{font-size:10px;color:#444;letter-spacing:2px;text-transform:uppercase;}
+.badge-live{background:#1a3a1a;color:#4ade80;font-size:10px;padding:3px 10px;border-radius:20px;font-weight:600;letter-spacing:1px;}
+
+/* LAYOUT */
+.layout{display:grid;grid-template-columns:420px 1fr;height:calc(100vh - 50px);margin-top:50px;}
+
+/* LEFT PANEL */
+.left{background:var(--wh);border-right:1px solid var(--br);overflow-y:auto;display:flex;flex-direction:column;}
+.left-inner{padding:20px;display:flex;flex-direction:column;gap:16px;}
+
+.sec{background:var(--lg);border:1px solid var(--br);border-radius:10px;overflow:hidden;}
+.sec-head{padding:11px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;}
+.sec-title{font-family:'Syne',sans-serif;font-size:11.5px;font-weight:700;color:var(--dk);letter-spacing:.5px;text-transform:uppercase;}
+.sec-num{width:22px;height:22px;border-radius:50%;background:var(--o);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.sec-body{padding:14px;border-top:1px solid var(--br);background:var(--wh);}
+
+label{display:block;font-size:11px;font-weight:500;color:var(--gy);margin-bottom:4px;letter-spacing:.3px;}
+input[type=text],input[type=email],textarea{width:100%;padding:8px 11px;border:1.5px solid var(--br);border-radius:7px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--dk);background:var(--wh);outline:none;transition:border-color .2s;}
+input:focus,textarea:focus{border-color:var(--o);}
+textarea{resize:vertical;min-height:90px;line-height:1.6;}
+
+/* BRAND CARD */
+.brand-card{background:var(--wh);border:1.5px solid var(--br);border-radius:10px;overflow:hidden;margin-bottom:10px;transition:border-color .2s;}
+.brand-card.selected{border-color:var(--o);}
+.brand-card-top{padding:10px 12px;display:flex;align-items:center;gap:10px;background:var(--lg);border-bottom:1px solid var(--br);}
+.bc-checkbox{width:16px;height:16px;accent-color:var(--o);cursor:pointer;flex-shrink:0;}
+.bc-name-input{flex:1;border:none;background:transparent;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:var(--dk);outline:none;}
+.bc-name-input::placeholder{color:#bbb;font-weight:400;}
+.bc-actions{display:flex;gap:6px;align-items:center;}
+.bc-btn{width:28px;height:28px;border:none;border-radius:6px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;transition:all .15s;}
+.bc-btn.del{background:#fee2e2;color:var(--re);}
+.bc-btn.del:hover{background:#fecaca;}
+.bc-btn.tog{background:#e0e7ff;color:var(--bl);}
+.bc-btn.tog:hover{background:#c7d2fe;}
+.brand-card-body{padding:12px;}
+.brand-card-body.collapsed{display:none;}
+
+/* Email tags */
+.email-tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;}
+.email-tag{display:flex;align-items:center;gap:4px;background:var(--o2);border:1px solid var(--o3);border-radius:5px;padding:3px 8px;font-size:11.5px;color:var(--dk);}
+.email-tag .tag-del{background:none;border:none;cursor:pointer;color:var(--gy);font-size:14px;padding:0;line-height:1;margin-left:2px;}
+.email-tag .tag-del:hover{color:var(--re);}
+.email-add-row{display:flex;gap:6px;}
+.email-add-row input{flex:1;font-size:12px;padding:6px 9px;}
+.btn-sm{padding:6px 11px;border:none;border-radius:6px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;}
+.btn-sm.orange{background:var(--o);color:#fff;}
+.btn-sm.orange:hover{background:#cf5516;}
+.btn-sm.ghost{background:var(--lg);color:var(--dk);border:1px solid var(--br);}
+.btn-sm.ghost:hover{border-color:var(--o);color:var(--o);}
+
+/* Attachments */
+.attach-list{display:flex;flex-direction:column;gap:4px;margin-bottom:6px;}
+.attach-item{display:flex;align-items:center;justify-content:space-between;background:var(--lg);border:1px solid var(--br);border-radius:6px;padding:5px 9px;}
+.attach-name{font-size:11.5px;color:var(--dk);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;}
+.attach-size{font-size:10.5px;color:var(--gy);flex-shrink:0;}
+.attach-del{background:none;border:none;cursor:pointer;color:var(--gy);font-size:15px;padding:0 2px;}
+.attach-del:hover{color:var(--re);}
+.upload-zone{border:1.5px dashed var(--br);border-radius:7px;padding:10px;text-align:center;cursor:pointer;transition:all .15s;background:var(--lg);}
+.upload-zone:hover{border-color:var(--o);background:var(--o2);}
+.upload-zone input{display:none;}
+.upload-zone-text{font-size:11.5px;color:var(--gy);}
+
+/* Custom body toggle */
+.custom-toggle{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.toggle-switch{position:relative;width:36px;height:20px;}
+.toggle-switch input{opacity:0;width:0;height:0;}
+.slider{position:absolute;cursor:pointer;top:0;left:0;right:0;bottom:0;background:#ccc;border-radius:20px;transition:.3s;}
+.slider:before{position:absolute;content:"";height:14px;width:14px;left:3px;bottom:3px;background:#fff;border-radius:50%;transition:.3s;}
+input:checked+.slider{background:var(--o);}
+input:checked+.slider:before{transform:translateX(16px);}
+
+.tagline-badge{font-size:11px;font-style:italic;color:var(--o);background:var(--o2);border-radius:5px;padding:4px 8px;margin-top:6px;display:inline-block;}
+
+/* Suggested emails */
+.suggested-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;}
+.sug-btn{font-size:10.5px;background:#e0e7ff;color:var(--bl);border:none;border-radius:4px;padding:3px 8px;cursor:pointer;transition:background .15s;}
+.sug-btn:hover{background:#c7d2fe;}
+
+/* BOTTOM BAR */
+.bottom-bar{position:sticky;bottom:0;background:var(--wh);border-top:1px solid var(--br);padding:14px 20px;display:flex;gap:8px;align-items:center;}
+.btn-add-brand{flex:1;padding:10px;border:1.5px dashed var(--o);background:var(--o2);color:var(--o);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .15s;}
+.btn-add-brand:hover{background:var(--o3);}
+.btn-send-sel{padding:10px 16px;background:var(--bk);color:#fff;border:none;border-radius:8px;font-family:'Syne',sans-serif;font-size:12.5px;font-weight:700;cursor:pointer;transition:background .15s;white-space:nowrap;}
+.btn-send-sel:hover:not(:disabled){background:#333;}
+.btn-send-all{padding:10px 16px;background:var(--o);color:#fff;border:none;border-radius:8px;font-family:'Syne',sans-serif;font-size:12.5px;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.btn-send-all:hover:not(:disabled){background:#cf5516;}
+.btn-send-all:disabled,.btn-send-sel:disabled{background:var(--gy);cursor:not-allowed;}
+
+/* RIGHT PANEL */
+.right{overflow-y:auto;background:#f3f3f3;display:flex;flex-direction:column;}
+.right-top{padding:18px 24px 10px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;}
+.right-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:800;color:var(--bk);}
+
+/* REAL EMAILS TABLE */
+.emails-table{background:var(--wh);border:1px solid var(--br);border-radius:10px;overflow:hidden;margin:0 24px 16px;}
+.et-head{background:var(--bk);display:grid;grid-template-columns:140px 1fr auto;padding:9px 14px;gap:10px;}
+.et-head span{font-size:10px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:1px;}
+.et-row{display:grid;grid-template-columns:140px 1fr auto;padding:8px 14px;gap:10px;align-items:center;border-top:1px solid var(--br);}
+.et-row:nth-child(even){background:#fafafa;}
+.et-brand{font-size:12.5px;font-weight:600;color:var(--dk);}
+.et-email{font-size:11.5px;color:var(--gy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.et-add{font-size:11px;background:var(--o2);color:var(--o);border:none;border-radius:5px;padding:3px 9px;cursor:pointer;font-weight:600;white-space:nowrap;}
+.et-add:hover{background:var(--o3);}
+
+/* PREVIEW CARDS */
+.preview-cards{display:flex;flex-direction:column;gap:12px;padding:0 24px 24px;}
+.p-card{background:var(--wh);border:1px solid var(--br);border-radius:10px;overflow:hidden;}
+.p-card-top{background:var(--bk);padding:11px 16px;display:flex;align-items:center;justify-content:space-between;}
+.p-brand{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:#fff;}
+.p-to{font-size:10.5px;color:#555;margin-top:2px;}
+.p-dot{width:10px;height:10px;border-radius:50%;background:#333;flex-shrink:0;}
+.p-dot.sent{background:var(--gr);}
+.p-dot.failed{background:var(--re);}
+.p-dot.sending{background:var(--ye);animation:pu 1s infinite;}
+@keyframes pu{0%,100%{opacity:1}50%{opacity:.3}}
+.p-meta{padding:9px 16px;background:#fafafa;border-bottom:1px solid var(--br);font-size:12px;color:var(--dk);}
+.p-meta span{color:var(--gy);}
+.p-iframe-wrap{height:220px;overflow:hidden;border-bottom:1px solid var(--br);}
+.p-iframe-wrap iframe{width:100%;height:100%;border:none;transform:scale(0.7);transform-origin:top left;width:143%;height:143%;}
+.p-status{padding:8px 16px;font-size:11.5px;display:flex;align-items:center;gap:6px;}
+.p-status.sent{color:var(--gr);background:#f0fdf4;}
+.p-status.failed{color:var(--re);background:#fef2f2;}
+.p-status.sending{color:var(--ye);background:#fefce8;}
+.p-status.idle{color:var(--gy);}
+
+/* SUMMARY BAR */
+.summary-bar{display:flex;gap:14px;background:var(--wh);border:1px solid var(--br);border-radius:10px;padding:14px 18px;margin:0 24px 14px;flex-shrink:0;}
+.ss{text-align:center;min-width:54px;}
+.ss-n{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;display:block;}
+.ss-n.o{color:var(--o)}.ss-n.g{color:var(--gr)}.ss-n.r{color:var(--re)}
+.ss-l{font-size:9.5px;color:var(--gy);text-transform:uppercase;letter-spacing:1px;}
+
+/* PROGRESS */
+.prog-wrap{height:3px;background:var(--br);border-radius:2px;overflow:hidden;margin:0 24px 10px;display:none;flex-shrink:0;}
+.prog{height:100%;background:var(--o);border-radius:2px;transition:width .4s ease;width:0%;}
+
+/* EMPTY */
+.empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:var(--gy);text-align:center;padding:40px;}
+.empty-ico{width:56px;height:56px;background:var(--o2);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;}
+.empty-ttl{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--dk);}
+.empty-sub{font-size:12px;max-width:220px;line-height:1.6;}
+
+/* TOAST */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--dk);color:#fff;padding:10px 16px;border-radius:8px;font-size:12.5px;font-weight:500;opacity:0;transform:translateY(6px);transition:all .3s;z-index:999;max-width:280px;}
+.toast.show{opacity:1;transform:none;}
+.toast.ok{border-left:4px solid var(--gr);}
+.toast.err{border-left:4px solid var(--re);}
+
+.divider{height:1px;background:var(--br);}
+.sel-bar{display:flex;align-items:center;justify-content:space-between;padding:6px 14px;background:#fafafa;border-bottom:1px solid var(--br);}
+.sel-bar-label{font-size:11px;color:var(--gy);}
+.sel-links{display:flex;gap:10px;}
+.sel-link{font-size:11px;color:var(--o);background:none;border:none;cursor:pointer;font-weight:500;}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo" style="display:flex;align-items:center;gap:10px;">
+    <img src="../Screenshot%202026-03-04%20044145.png" alt="Reliv Logo" style="height:32px;width:auto;border-radius:6px;box-shadow:0 1px 4px #0002;object-fit:cover;" />
+    <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:19px;color:#fff;">Re<span style="color:var(--o);">liv</span></span>
+  </div>
+  <div class="topbar-right">
+    <div class="topbar-sub">Email Automation Pro</div>
+    <div class="badge-live">LIVE</div>
+  </div>
+</div>
+
+<div class="layout">
+
+  <!-- LEFT -->
+  <div class="left">
+    <div class="left-inner">
+
+      <!-- REAL EMAILS TIP -->
+      <div class="sec">
+        <div class="sec-head" onclick="toggleSec(this)">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="sec-num">★</div>
+            <div class="sec-title">Known Brand Emails</div>
+          </div>
+          <span style="font-size:11px;color:var(--gy);">click to expand</span>
+        </div>
+        <div class="sec-body" style="display:none;padding:0;">
+          <div style="padding:10px 14px;font-size:11.5px;color:var(--gy);background:#fffbf7;border-bottom:1px solid var(--br);">
+            Click <strong style="color:var(--o);">Add</strong> to auto-fill a brand with its known email.
+          </div>
+          <div id="brand-email-list"></div>
+        </div>
+      </div>
+
+      <!-- BRANDS -->
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <div style="font-family:'Syne',sans-serif;font-size:11.5px;font-weight:700;color:var(--dk);text-transform:uppercase;letter-spacing:.5px;">Brand List</div>
+          <div class="sel-links">
+            <button class="sel-link" onclick="selectAll()">Select All</button>
+            <button class="sel-link" onclick="selectNone()">None</button>
+          </div>
+        </div>
+        <div id="brand-list"></div>
+      </div>
+
+    </div>
+
+    <!-- BOTTOM BAR -->
+    <div class="bottom-bar">
+      <button class="btn-add-brand" onclick="addBrand()">+ Add Brand</button>
+      <button class="btn-send-sel" id="sel-btn" onclick="sendSelected()">Send Selected</button>
+      <button class="btn-send-all" id="all-btn" onclick="sendAll()">Send All</button>
+    </div>
+  </div>
+
+  <!-- RIGHT -->
+  <div class="right" id="right-panel">
+    <div class="right-top">
+      <div class="right-title">Live Preview</div>
+      <div style="font-size:11px;color:var(--gy);">Add a brand name — preview appears instantly</div>
+    </div>
+    <div class="empty" id="empty-state">
+      <div class="empty-ico">✉</div>
+      <div class="empty-ttl">Nothing here yet</div>
+      <div class="empty-sub">Add a brand on the left. The email preview will appear here automatically as you type.</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── State ────────────────────────────────────────────────────────────────────
+let brands = [];
+let nextId = 1;
+let statuses = {};   // id -> {email, status}
+let previews = {};   // id -> {subject, html, tagline}
+
+const KNOWN = [
+  {name:'Flo Mattress',   emails:['haripriya.nair@flomattress.com']},
+  {name:'boAt',           emails:['info@imaginemarketingindia.com','saurabh@boat-lifestyle.com']},
+  {name:'The Souled Store',emails:['corporate@thesouledstore.com']},
+  {name:'Mamaearth',      emails:['info@mamaearth.in','care@mamaearth.in']},
+  {name:'Coding Ninjas',  emails:['hello@codingninjas.com']},
+  {name:'Bewakoof',       emails:['hello@bewakoof.com']},
+  {name:'Rapido',         emails:['support@rapido.bike','partnerships@rapido.bike']},
+  {name:'Nykaa',          emails:['care@nykaa.com','marketing@nykaa.com']},
+  {name:'mCaffeine',      emails:['hello@mcaffeine.in']},
+  {name:'Plum',           emails:['hello@plumgoodness.com']},
+  {name:'Wakefit',        emails:['hello@wakefit.co','business@wakefit.co']},
+  {name:'Groww',          emails:['support@groww.in','partnerships@groww.in']},
+  {name:'Lenskart',       emails:['support@lenskart.com','marketing@lenskart.com']},
+  {name:'Zepto',          emails:['support@zeptonow.com','business@zeptonow.com']},
+  {name:'Blinkit',        emails:['support@blinkit.com']},
+  {name:'Scaler',         emails:['hello@scaler.com','enterprise@scaler.com']},
+  {name:'Physics Wallah', emails:['info@pw.live','partnerships@pw.live']},
+  {name:'Snitch',         emails:['hello@snitch.co.in']},
+  {name:'Chai Point',     emails:['hello@chaipoint.com']},
+  {name:'Campus Shoes',   emails:['info@campus-shoes.com']},
+];
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+window.onload = () => {
+  renderKnownEmails();
+  addBrand('Flo Mattress', ['haripriya.nair@flomattress.com']);
+  addBrand('boAt', ['info@imaginemarketingindia.com']);
+};
+
+function renderKnownEmails() {
+  const el = document.getElementById('brand-email-list');
+  el.innerHTML = KNOWN.map(k => `
+    <div style="display:grid;grid-template-columns:130px 1fr auto;gap:8px;align-items:center;padding:7px 14px;border-top:1px solid var(--br);">
+      <div style="font-size:12px;font-weight:600;color:var(--dk);">${k.name}</div>
+      <div style="font-size:10.5px;color:var(--gy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${k.emails[0]}${k.emails.length>1?` +${k.emails.length-1}`:''}</div>
+      <button class="et-add" onclick='addFromKnown(${JSON.stringify(k)})'>+ Add</button>
+    </div>`).join('');
+}
+
+function addFromKnown(k) {
+  addBrand(k.name, k.emails);
+  toast(`${k.name} added with ${k.emails.length} email${k.emails.length>1?'s':''}`, 'ok');
+}
+
+// ── Brand Management ──────────────────────────────────────────────────────────
+function addBrand(name='', emails=[]) {
+  const id = nextId++;
+  brands.push({ id, name, emails, attachments:[], customBody:null, expanded:true, selected:true, customEnabled:false });
+  renderBrands();
+  if(name) fetchPreview(id, name);
+}
+
+function removeBrand(id) {
+  brands = brands.filter(b => b.id !== id);
+  delete statuses[id]; delete previews[id];
+  renderBrands(); renderRight();
+}
+
+function toggleExpand(id) {
+  const b = brands.find(b=>b.id===id);
+  if(b) b.expanded = !b.expanded;
+  renderBrands();
+}
+
+function toggleSelect(id) {
+  const b = brands.find(b=>b.id===id);
+  if(b) b.selected = !b.selected;
+  renderBrands();
+}
+
+function selectAll()  { brands.forEach(b=>b.selected=true);  renderBrands(); }
+function selectNone() { brands.forEach(b=>b.selected=false); renderBrands(); }
+
+function onNameInput(id, val) {
+  const b = brands.find(b=>b.id===id);
+  if(!b) return;
+  b.name = val;
+  clearTimeout(b._timer);
+  b._timer = setTimeout(() => {
+    if(val.trim().length >= 2) fetchPreview(id, val.trim());
+  }, 500);
+}
+
+function addEmail(id) {
+  const inp = document.getElementById(`email-inp-${id}`);
+  const val = inp.value.trim();
+  if(!val) return;
+  const b = brands.find(b=>b.id===id);
+  if(!b) return;
+  if(!b.emails.includes(val)) b.emails.push(val);
+  inp.value = '';
+  renderBrands();
+}
+
+function removeEmail(id, email) {
+  const b = brands.find(b=>b.id===id);
+  if(b) b.emails = b.emails.filter(e=>e!==email);
+  renderBrands();
+}
+
+function addSugEmail(id, email) {
+  const b = brands.find(b=>b.id===id);
+  if(b && !b.emails.includes(email)) b.emails.push(email);
+  renderBrands();
+}
+
+function onCustomChange(id, val) {
+  const b = brands.find(b=>b.id===id);
+  if(b) b.customBody = val || null;
+}
+
+function toggleCustom(id) {
+  const b = brands.find(b=>b.id===id);
+  if(b) b.customEnabled = !b.customEnabled;
+  renderBrands();
+}
+
+// ── File Upload ───────────────────────────────────────────────────────────────
+async function uploadFile(id, input) {
+  const file = input.files[0];
+  if(!file) return;
+  const fd = new FormData();
+  fd.append('file', file);
+  try {
+    const res = await fetch('/api/upload', { method:'POST', body:fd });
+    const data = await res.json();
+    const b = brands.find(b=>b.id===id);
+    if(b && data.filename) {
+      b.attachments.push({ filename:data.filename, originalname:data.originalname, size:data.size });
+      renderBrands();
+      toast(`Attached: ${data.originalname}`, 'ok');
+    }
+  } catch(e) { toast('Upload failed', 'err'); }
+  input.value = '';
+}
+
+async function removeAttach(id, filename) {
+  const b = brands.find(b=>b.id===id);
+  if(b) b.attachments = b.attachments.filter(a=>a.filename!==filename);
+  renderBrands();
+  await fetch(`/api/upload/${filename}`, { method:'DELETE' });
+}
+
+// ── Render Brands ─────────────────────────────────────────────────────────────
+function renderBrands() {
+  const list = document.getElementById('brand-list');
+  if(!brands.length) {
+    list.innerHTML = `<div style="font-size:12px;color:var(--gy);text-align:center;padding:16px 0;">No brands yet. Click + Add Brand below.</div>`;
+    return;
+  }
+  list.innerHTML = brands.map(b => {
+    const p = previews[b.id];
+    const tl = p ? p.tagline : '';
+    const sug = p ? (p.suggestedEmails||[]) : [];
+    return `
+    <div class="brand-card ${b.selected?'selected':''}" id="bcard-${b.id}">
+      <div class="brand-card-top">
+        <input type="checkbox" class="bc-checkbox" ${b.selected?'checked':''} onchange="toggleSelect(${b.id})"/>
+        <input class="bc-name-input" placeholder="Brand Name (e.g. Scaler)" value="${b.name}" oninput="onNameInput(${b.id},this.value)"/>
+        <div class="bc-actions">
+          <button class="bc-btn tog" onclick="toggleExpand(${b.id})" title="Expand/Collapse">${b.expanded?'▲':'▼'}</button>
+          <button class="bc-btn del" onclick="removeBrand(${b.id})" title="Remove">✕</button>
+        </div>
+      </div>
+      ${b.expanded ? `
+      <div class="brand-card-body">
+        ${tl ? `<div class="tagline-badge">"${tl}"</div>` : ''}
+        <div style="margin-top:${tl?'10px':'0'};">
+          <label>Recipient Email(s)</label>
+          <div class="email-tags">
+            ${b.emails.map(e=>`
+              <div class="email-tag">
+                <span>${e}</span>
+                <button class="tag-del" onclick="removeEmail(${b.id},'${e}')">×</button>
+              </div>`).join('')}
+          </div>
+          ${sug.filter(s=>!b.emails.includes(s)).length ? `
+          <div style="margin-bottom:6px;">
+            <div style="font-size:10px;color:var(--gy);margin-bottom:3px;">Suggested:</div>
+            <div class="suggested-row">
+              ${sug.filter(s=>!b.emails.includes(s)).map(s=>`<button class="sug-btn" onclick="addSugEmail(${b.id},'${s}')">${s}</button>`).join('')}
+            </div>
+          </div>` : ''}
+          <div class="email-add-row">
+            <input type="email" id="email-inp-${b.id}" placeholder="add email address" onkeydown="if(event.key==='Enter')addEmail(${b.id})"/>
+            <button class="btn-sm orange" onclick="addEmail(${b.id})">Add</button>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <label>Attachments (images, creatives, PDFs)</label>
+          <div class="attach-list">
+            ${b.attachments.map(a=>`
+              <div class="attach-item">
+                <span class="attach-name">📎 ${a.originalname}</span>
+                <span class="attach-size">${(a.size/1024).toFixed(0)}KB</span>
+                <button class="attach-del" onclick="removeAttach(${b.id},'${a.filename}')">×</button>
+              </div>`).join('')}
+          </div>
+          <div class="upload-zone" onclick="document.getElementById('file-${b.id}').click()">
+            <input type="file" id="file-${b.id}" accept="image/*,.pdf,.docx,.pptx" onchange="uploadFile(${b.id},this)"/>
+            <div class="upload-zone-text">Click to upload image / PDF / creative</div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px;">
+          <div class="custom-toggle">
+            <label style="margin:0;font-size:11.5px;color:var(--dk);">Custom Email Body</label>
+            <label class="toggle-switch">
+              <input type="checkbox" ${b.customEnabled?'checked':''} onchange="toggleCustom(${b.id})"/>
+              <span class="slider"></span>
+            </label>
+          </div>
+          ${b.customEnabled ? `<textarea placeholder="Write your custom email body here... (replaces default template)" oninput="onCustomChange(${b.id},this.value)">${b.customBody||''}</textarea>` : `<div style="font-size:11px;color:var(--gy);">Using auto-generated template for <strong>${b.name||'this brand'}</strong>.</div>`}
+        </div>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+// ── Fetch Preview ─────────────────────────────────────────────────────────────
+async function fetchPreview(id, name) {
+  try {
+    const res = await fetch('/api/brand-info', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({name})
+    });
+    const data = await res.json();
+    previews[id] = data;
+    // auto-fill suggested emails if none added yet
+    const b = brands.find(b=>b.id===id);
+    if(b && b.emails.length===0 && data.suggestedEmails && data.suggestedEmails.length) {
+      // don't auto-add, just show suggestions
+    }
+    renderBrands();
+    renderRight();
+  } catch(e) {}
+}
+
+// ── Render Right Panel ────────────────────────────────────────────────────────
+function renderRight() {
+  const panel = document.getElementById('right-panel');
+  const hasPreviews = Object.keys(previews).length > 0;
+
+  const sentCount   = Object.values(statuses).flat().filter(s=>s.status==='sent').length;
+  const failedCount = Object.values(statuses).flat().filter(s=>s.status==='failed').length;
+  const total       = brands.reduce((a,b)=>a+(b.emails.length||1),0);
+
+  let html = `<div class="right-top">
+    <div class="right-title">Live Preview</div>
+    <div style="font-size:11px;color:var(--gy);">${brands.length} brand${brands.length!==1?'s':''} · ${brands.filter(b=>b.selected).length} selected</div>
+  </div>`;
+
+  if(sentCount>0||failedCount>0) {
+    html += `<div class="summary-bar">
+      <div class="ss"><span class="ss-n o">${brands.length}</span><span class="ss-l">Brands</span></div>
+      <div class="ss"><span class="ss-n g">${sentCount}</span><span class="ss-l">Sent</span></div>
+      <div class="ss"><span class="ss-n r">${failedCount}</span><span class="ss-l">Failed</span></div>
+    </div>`;
+  }
+
+  html += `<div class="prog-wrap" id="prog-wrap"><div class="prog" id="prog"></div></div>`;
+
+  if(!hasPreviews) {
+    html += `<div class="empty" id="empty-state">
+      <div class="empty-ico">✉</div>
+      <div class="empty-ttl">Nothing here yet</div>
+      <div class="empty-sub">Type a brand name on the left — the email preview appears automatically.</div>
+    </div>`;
+  } else {
+    html += `<div class="preview-cards">`;
+    for(const b of brands) {
+      const p = previews[b.id];
+      if(!p) continue;
+      const bStatuses = statuses[b.id] || [];
+      const allSent   = bStatuses.length && bStatuses.every(s=>s.status==='sent');
+      const anyFailed = bStatuses.some(s=>s.status==='failed');
+      const sending   = bStatuses.some(s=>s.status==='sending');
+      const dotCls    = allSent?'sent':anyFailed?'failed':sending?'sending':'';
+      const stLabel   = allSent ? `✓ Sent to ${bStatuses.length} address${bStatuses.length>1?'es':''}`
+                      : anyFailed ? `✗ ${bStatuses.filter(s=>s.status==='failed').length} failed`
+                      : sending ? 'Sending...'
+                      : `Ready · ${b.emails.length} address${b.emails.length!==1?'es':''}`;
+      const stCls     = allSent?'sent':anyFailed?'failed':sending?'sending':'idle';
+
+      html += `<div class="p-card" id="pcard-${b.id}">
+        <div class="p-card-top">
+          <div>
+            <div class="p-brand">${b.name||'Unnamed Brand'}</div>
+            <div class="p-to">To: ${b.emails.join(', ')||'— no email added —'}</div>
+          </div>
+          <div class="p-dot ${dotCls}" id="pdot-${b.id}"></div>
+        </div>
+        <div class="p-meta"><span>Subject: </span>${p.subject||''}</div>
+        <div class="p-iframe-wrap">
+          <iframe srcdoc="${escHtml(p.html||'')}" sandbox="allow-same-origin"></iframe>
+        </div>
+        <div class="p-status ${stCls}" id="pst-${b.id}">${stLabel}</div>
+      </div>`;
+    }
+    html += `</div>`;
+  }
+
+  panel.innerHTML = html;
+}
+
+function escHtml(str) {
+  return str.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// ── Send ──────────────────────────────────────────────────────────────────────
+async function sendSelected() { await doSend(brands.filter(b=>b.selected)); }
+async function sendAll()      { await doSend(brands); }
+
+async function doSend(targets) {
+  const valid = targets.filter(b => b.name && b.emails.length > 0);
+  if(!valid.length) { toast('Add brand name + at least one email first.','err'); return; }
+
+  const selBtn = document.getElementById('sel-btn');
+  const allBtn = document.getElementById('all-btn');
+  selBtn.disabled = allBtn.disabled = true;
+
+  const progWrap = document.getElementById('prog-wrap');
+  const prog     = document.getElementById('prog');
+  if(progWrap) { progWrap.style.display='block'; prog.style.width='0%'; }
+
+  for(const b of valid) statuses[b.id] = b.emails.map(e=>({email:e,status:'sending'}));
+  renderRight();
+
+  try {
+    const res = await fetch('/api/send', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ brands: valid.map(b=>({
+        name: b.name,
+        emails: b.emails,
+        attachments: b.attachments,
+        customBody: b.customEnabled && b.customBody ? b.customBody : null,
+      }))})
+    });
+    const data = await res.json();
+    if(data.error) { toast(data.error,'err'); return; }
+
+    let done=0;
+    for(const r of data.results) {
+      const b = valid.find(x=>x.name===r.name);
+      if(b) {
+        const arr = statuses[b.id]||[];
+        const idx = arr.findIndex(s=>s.email===r.email);
+        if(idx>=0) arr[idx].status=r.status;
+        else arr.push({email:r.email,status:r.status});
+        statuses[b.id]=arr;
+        // live update dot & status
+        updateCardStatus(b.id);
+      }
+      done++;
+      if(prog) prog.style.width=`${(done/data.results.length)*100}%`;
+    }
+
+    const sent   = data.results.filter(r=>r.status==='sent').length;
+    const failed = data.results.filter(r=>r.status==='failed').length;
+    toast(`Done! ${sent} sent${failed?`, ${failed} failed`:''}`, sent>0?'ok':'err');
+    renderRight();
+  } catch(e) {
+    toast('Server error — is the server running?','err');
+  }
+
+  selBtn.disabled = allBtn.disabled = false;
+}
+
+function updateCardStatus(id) {
+  const b        = brands.find(b=>b.id===id);
+  const bSts     = statuses[id]||[];
+  const allSent  = bSts.length && bSts.every(s=>s.status==='sent');
+  const anyFail  = bSts.some(s=>s.status==='failed');
+  const sending  = bSts.some(s=>s.status==='sending');
+  const dot      = document.getElementById(`pdot-${id}`);
+  const st       = document.getElementById(`pst-${id}`);
+  if(dot) dot.className = `p-dot ${allSent?'sent':anyFail?'failed':sending?'sending':''}`;
+  if(st)  { st.className=`p-status ${allSent?'sent':anyFail?'failed':sending?'sending':'idle'}`;
+    st.textContent = allSent ? `✓ Sent to ${bSts.length} address${bSts.length>1?'es':''}` :
+                     anyFail ? `✗ ${bSts.filter(s=>s.status==='failed').length} failed` :
+                     sending ? 'Sending...' : 'Ready'; }
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function toggleSec(head) {
+  const body = head.nextElementSibling;
+  body.style.display = body.style.display==='none' ? '' : 'none';
+}
+
+function toast(msg, type='ok') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className=`toast ${type} show`;
+  setTimeout(()=>t.className='toast', 3500);
+}
+
+// init render
+renderBrands(); renderRight();
+</script>
+</body>
+</html>
